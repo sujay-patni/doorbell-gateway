@@ -2,7 +2,7 @@
 
 All notable changes are recorded here. Packages are versioned separately once published.
 
-## Unreleased
+## 0.1.0 — 5 Dec 2026
 
 ### Added
 
