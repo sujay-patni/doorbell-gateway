@@ -1,0 +1,47 @@
+{
+  "name": "doorbell-monorepo",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/sujay-patni/doorbell-gateway#readme",
+  "bugs": "https://github.com/sujay-patni/doorbell-gateway/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sujay-patni/doorbell-gateway.git"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "gateway/core",
+    "gateway/adapters/node",
+    "conformance"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p gateway/adapters/cloudflare/tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:e2e:cloudflare": "DOORBELL_E2E_TARGET=cloudflare vitest run --config vitest.e2e.config.ts gateway/adapters/node/test/oauth.e2e.test.ts gateway/adapters/cloudflare/test/hibernation.e2e.test.ts",
+    "test:e2e": "vitest run --config vitest.e2e.config.ts",
+    "dev": "node gateway/adapters/node/src/cli.ts dev",
+    "coverage": "vitest run --coverage --coverage.include='gateway/core/src/**'",
+    "conformance:official": "node conformance/src/official.ts"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261125.1",
+    "@eslint/js": "^9.39.5",
+    "@modelcontextprotocol/inspector": "^2.16.0",
+    "@types/node": "^24.19.2",
+    "@vitest/coverage-v8": "^5.1.1",
+    "esbuild": "0.28.2",
+    "eslint": "^9.39.5",
+    "miniflare": "5.20261123.1-beta",
+    "prettier": "^3.10.1",
+    "typescript": "~5.9",
+    "typescript-eslint": "^8.73.0",
+    "vitest": "^5.1.1",
+    "wrangler": "4.168.0"
+  }
+}

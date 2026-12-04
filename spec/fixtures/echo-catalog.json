@@ -1,0 +1,273 @@
+{
+  "catalogVersion": 1,
+  "app": {
+    "id": "dev.doorbell.echo",
+    "name": "Echo",
+    "version": "0.1.0",
+    "instructions": "Test app. Every value is synthetic."
+  },
+  "scopes": [
+    {
+      "id": "echo:read",
+      "title": "Read echo data",
+      "description": "Call the read-only echo tools."
+    },
+    {
+      "id": "echo:write",
+      "title": "Change the greeting",
+      "description": "Change the stored greeting.",
+      "implies": [
+        "echo:read"
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "name": "echo_text",
+      "title": "Echo text",
+      "description": "Returns the text it was given.",
+      "scope": "echo:read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "add",
+      "title": "Add two integers",
+      "description": "Returns a + b.",
+      "scope": "echo:read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "a": {
+            "type": "integer"
+          },
+          "b": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "a",
+          "b"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "sum": {
+            "type": "integer"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_items",
+      "title": "List items",
+      "description": "Pages through 120 synthetic items. limit 1–50, offset ≥ 0.",
+      "scope": "echo:read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array"
+          },
+          "nextOffset": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "paging": {
+        "maxPageSize": 50
+      }
+    },
+    {
+      "name": "slow",
+      "title": "Wait",
+      "description": "Waits ms milliseconds (≤ 60000), then answers. For timeout tests.",
+      "scope": "echo:read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          }
+        },
+        "required": [
+          "ms"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "waitedMs": {
+            "type": "integer"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "refuse",
+      "title": "Refuse",
+      "description": "Always refuses with the given reason.",
+      "scope": "echo:read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "crash",
+      "title": "Crash",
+      "description": "Throws an internal error. The agent must only see a generic message.",
+      "scope": "echo:read",
+      "inputSchema": {
+        "type": "object"
+      },
+      "outputSchema": {
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_greeting",
+      "title": "Set greeting",
+      "description": "Changes the greeting returned by the echo://greeting resource.",
+      "scope": "echo:write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "approval": "none"
+    }
+  ],
+  "resources": [
+    {
+      "uri": "echo://greeting",
+      "name": "greeting",
+      "title": "Greeting",
+      "mimeType": "application/json",
+      "scope": "echo:read"
+    }
+  ],
+  "resourceTemplates": [
+    {
+      "uriTemplate": "echo://item/{id}",
+      "name": "item",
+      "title": "One item",
+      "mimeType": "application/json",
+      "scope": "echo:read"
+    }
+  ],
+  "cache": {
+    "discoverTtlMs": 3600000,
+    "listTtlMs": 300000
+  }
+}

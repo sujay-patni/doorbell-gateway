@@ -1,0 +1,12 @@
+name: conformance_app
+description: Fixture app for the official MCP conformance suite, served through a Doorbell gateway. Synthetic data.
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.8.0
+dependencies:
+  doorbell:
+    path: ../../sdks/dart/doorbell
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.0

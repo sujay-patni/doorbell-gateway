@@ -1,0 +1,15 @@
+name: doorbell
+description: Let AI agents reach your app's on-device data through a self-hosted Doorbell gateway (MCP).
+version: 0.1.0-dev.1
+repository: https://github.com/sujay-patni/doorbell-gateway
+issue_tracker: https://github.com/sujay-patni/doorbell-gateway/issues
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.8.0
+dependencies:
+  crypto: ^3.0.6
+  pointycastle: ^4.0.0
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.0

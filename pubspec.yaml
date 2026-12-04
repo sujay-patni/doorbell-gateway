@@ -1,0 +1,10 @@
+name: doorbell_workspace
+publish_to: none
+environment:
+  sdk: ^3.8.0
+workspace:
+  - sdks/dart/doorbell
+  - examples/echo_app
+  - examples/conformance_app
+dev_dependencies:
+  lints: ^6.0.0

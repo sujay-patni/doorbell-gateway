@@ -1,0 +1,30 @@
+{
+  "name": "@doorbell-mcp/gateway-node",
+  "version": "0.1.0",
+  "description": "Node.js adapter and CLI for the Doorbell agent gateway (SQLite storage).",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/sujay-patni/doorbell-gateway#readme",
+  "bugs": "https://github.com/sujay-patni/doorbell-gateway/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sujay-patni/doorbell-gateway.git",
+    "directory": "gateway/adapters/node"
+  },
+  "type": "module",
+  "private": true,
+  "bin": {
+    "doorbell": "./src/cli.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@doorbell-mcp/gateway-core": "0.1.0",
+    "@hono/node-server": "^2.1.9",
+    "hono": "^4.10.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.18.0"
+  }
+}
