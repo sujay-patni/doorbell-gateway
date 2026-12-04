@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../node_modules/wrangler/config-schema.json",
+  "name": "doorbell-gateway",
+  "send_metrics": false,
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-25",
+  "durable_objects": {
+    "bindings": [
+      { "name": "GATEWAY_REGISTRY", "class_name": "GatewayRegistry" },
+      { "name": "INSTALL_HUBS", "class_name": "InstallHub" },
+    ],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GatewayRegistry", "InstallHub"] }],
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
+  "vars": {
+    "PUBLIC_URL": "http://127.0.0.1:8787",
+    "REGISTRATION": "open",
+  },
+}

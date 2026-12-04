@@ -1,0 +1,27 @@
+# Official MCP conformance suite (@modelcontextprotocol/conformance 0.1.16), server scenarios, run through a
+# Doorbell gateway with examples/conformance_app. Each entry is a feature Doorbell leaves out on purpose.
+# A scenario that starts passing makes the runner report a stale entry: remove it here.
+server:
+  # Logging is deprecated in MCP 2026-07-28 (SEP-2577); catalog v1 has no logging.
+  - logging-set-level
+  - tools-call-with-logging
+  # Sampling is deprecated in 2026-07-28 and unsupported by Claude; elicitation becomes MRTR (not in v1).
+  - tools-call-sampling
+  - tools-call-elicitation
+  - elicitation-sep1034-defaults
+  - elicitation-sep1330-enums
+  # Subscriptions: replaced by subscriptions/listen in 2026-07-28; unsupported by Claude; v1 uses ttlMs.
+  - resources-subscribe
+  - resources-unsubscribe
+  # Progress notifications need a streamed response; the tunnel returns one result per call in v1.
+  - tools-call-with-progress
+  # Prompts and completion are not part of catalog v1.
+  - completion-complete
+  - prompts-list
+  - prompts-get-simple
+  - prompts-get-with-args
+  - prompts-get-embedded-resource
+  - prompts-get-with-image
+  # The gateway never mints session ids (sessions are removed in 2026-07-28), so this 2025-11-25 scenario
+  # only warns that it cannot open per-session SSE streams.
+  - server-sse-multiple-streams # (0.1.16 has no per-check entries; only the session check warns)

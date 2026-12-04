@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:doorbell:spec:tunnel:v1",
+  "title": "Doorbell tunnel frame v1",
+  "description": "One WebSocket text frame between a gateway and an app. See tunnel-protocol.md.",
+  "type": "object",
+  "required": ["v", "t"],
+  "properties": { "v": { "const": 1 }, "t": { "type": "string" } },
+  "oneOf": [
+    {
+      "properties": {
+        "t": { "const": "challenge" },
+        "nonce": { "$ref": "#/$defs/b64url" },
+        "gw": { "type": "string" },
+        "ts": { "type": "integer" }
+      },
+      "required": ["nonce", "gw", "ts"]
+    },
+    {
+      "properties": {
+        "t": { "const": "hello" },
+        "installId": { "$ref": "#/$defs/id" },
+        "alg": { "enum": ["ES256", "EdDSA"] },
+        "sig": { "$ref": "#/$defs/b64url" },
+        "sdk": { "$ref": "#/$defs/nameVersion" },
+        "app": {
+          "type": "object",
+          "required": ["id", "version"],
+          "properties": { "id": { "type": "string" }, "version": { "type": "string" } }
+        },
+        "mcpVersions": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "catalogHash": { "$ref": "#/$defs/hash" },
+        "grantsHash": { "type": "string" },
+        "wake": {
+          "type": "object",
+          "required": ["reason"],
+          "properties": { "reason": { "enum": ["push", "user", "resume"] }, "pushId": { "type": "string" } }
+        }
+      },
+      "required": ["installId", "alg", "sig", "sdk", "app", "mcpVersions", "catalogHash"]
+    },
+    {
+      "properties": {
+        "t": { "const": "welcome" },
+        "session": { "type": "string" },
+        "limits": {
+          "type": "object",
+          "required": ["maxFrameBytes", "maxConcurrent", "callTimeoutMs", "approvalTimeoutMs", "idleCloseMs"],
+          "properties": {
+            "maxFrameBytes": { "type": "integer" },
+            "maxConcurrent": { "type": "integer" },
+            "callTimeoutMs": { "type": "integer" },
+            "approvalTimeoutMs": { "type": "integer" },
+            "idleCloseMs": { "type": "integer" }
+          }
+        },
+        "needCatalog": { "type": "boolean" },
+        "needGrants": { "type": "boolean" },
+        "pending": { "type": "integer", "minimum": 0 }
+      },
+      "required": ["session", "limits", "needCatalog", "needGrants", "pending"]
+    },
+    {
+      "properties": {
+        "t": { "const": "catalog.publish" },
+        "hash": { "$ref": "#/$defs/hash" },
+        "catalog": { "type": "object" }
+      },
+      "required": ["hash", "catalog"]
+    },
+    {
+      "properties": {
+        "t": { "const": "catalog.ack" },
+        "hash": { "$ref": "#/$defs/hash" },
+        "accepted": { "type": "boolean" },
+        "problems": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["path", "message"],
+            "properties": { "path": { "type": "string" }, "message": { "type": "string" } }
+          }
+        }
+      },
+      "required": ["hash", "accepted", "problems"]
+    },
+    {
+      "properties": {
+        "t": { "const": "call" },
+        "rid": { "$ref": "#/$defs/id" },
+        "deadline": { "type": "integer" },
+        "grant": {
+          "type": "object",
+          "required": ["grantId", "clientId", "scopes"],
+          "properties": {
+            "grantId": { "type": "string" },
+            "clientId": { "type": "string" },
+            "clientName": { "type": "string" },
+            "scopes": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "mcp": {
+          "type": "object",
+          "required": ["protocolVersion", "method", "params"],
+          "properties": {
+            "protocolVersion": { "type": "string" },
+            "method": { "enum": ["tools/call", "resources/read"] },
+            "name": { "type": "string" },
+            "params": { "type": "object" },
+            "clientInfo": { "$ref": "#/$defs/nameVersion" }
+          }
+        }
+      },
+      "required": ["rid", "deadline", "grant", "mcp"]
+    },
+    {
+      "properties": {
+        "t": { "const": "result" },
+        "rid": { "$ref": "#/$defs/id" },
+        "outcome": { "enum": ["result", "error"] },
+        "result": { "type": "object" },
+        "error": {
+          "type": "object",
+          "required": ["code", "message"],
+          "properties": { "code": { "type": "integer" }, "message": { "type": "string" }, "data": {} }
+        }
+      },
+      "required": ["rid", "outcome"]
+    },
+    {
+      "properties": {
+        "t": { "const": "cancel" },
+        "rid": { "$ref": "#/$defs/id" },
+        "reason": { "enum": ["client_gone", "deadline", "shutdown"] }
+      },
+      "required": ["rid", "reason"]
+    },
+    {
+      "properties": {
+        "t": { "const": "pair.request" },
+        "pairId": { "$ref": "#/$defs/id" },
+        "code": { "type": "string" },
+        "client": { "type": "object" },
+        "scopes": { "type": "array", "items": { "type": "string" } },
+        "expiresAt": { "type": "integer" }
+      },
+      "required": ["pairId", "code", "client", "scopes", "expiresAt"]
+    },
+    {
+      "properties": {
+        "t": { "const": "pair.result" },
+        "pairId": { "$ref": "#/$defs/id" },
+        "approved": { "type": "boolean" },
+        "grant": { "type": "string" }
+      },
+      "required": ["pairId", "approved"]
+    },
+    {
+      "properties": {
+        "t": { "const": "grant.sync" },
+        "grants": { "type": "array", "items": { "type": "string" } },
+        "revoked": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    {
+      "properties": { "t": { "const": "accept.set" }, "until": { "type": "integer", "minimum": 0 } },
+      "required": ["until"]
+    },
+    { "properties": { "t": { "enum": ["ping", "pong"] }, "ts": { "type": "integer" } }, "required": ["ts"] },
+    {
+      "properties": { "t": { "const": "bye" }, "reason": { "enum": ["idle", "update", "revoked_install"] } },
+      "required": ["reason"]
+    },
+    {
+      "properties": {
+        "t": { "const": "error" },
+        "code": { "enum": ["bad_frame", "auth_failed", "version", "too_large", "busy", "internal"] },
+        "message": { "type": "string" },
+        "rid": { "type": "string" }
+      },
+      "required": ["code", "message"]
+    }
+  ],
+  "$defs": {
+    "b64url": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" },
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{8,64}$" },
+    "hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "nameVersion": {
+      "type": "object",
+      "required": ["name", "version"],
+      "properties": { "name": { "type": "string" }, "version": { "type": "string" } }
+    }
+  }
+}

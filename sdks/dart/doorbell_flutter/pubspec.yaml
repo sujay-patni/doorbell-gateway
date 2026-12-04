@@ -1,0 +1,25 @@
+name: doorbell_flutter
+description: Flutter controls for pairing agents with a Doorbell-connected app.
+version: 0.1.0-dev.1
+repository: https://github.com/sujay-patni/doorbell-gateway
+issue_tracker: https://github.com/sujay-patni/doorbell-gateway/issues
+publish_to: none
+environment:
+  sdk: ^3.8.0
+  flutter: '>=3.41.0'
+dependencies:
+  doorbell:
+    path: ../doorbell
+  flutter:
+    sdk: flutter
+dev_dependencies:
+  fake_async: ^1.3.3
+  flutter_test:
+    sdk: flutter
+  lints: ^6.0.0
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: dev.doorbell.flutter
+        pluginClass: DoorbellPlugin

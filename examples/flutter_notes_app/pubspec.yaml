@@ -1,0 +1,20 @@
+name: flutter_notes_app
+description: Synthetic Android notes example for Doorbell.
+publish_to: none
+version: 0.1.0+1
+environment:
+  sdk: ^3.8.0
+  flutter: '>=3.41.0'
+dependencies:
+  doorbell:
+    path: ../../sdks/dart/doorbell
+  doorbell_flutter:
+    path: ../../sdks/dart/doorbell_flutter
+  flutter:
+    sdk: flutter
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  lints: ^6.0.0
+flutter:
+  uses-material-design: true

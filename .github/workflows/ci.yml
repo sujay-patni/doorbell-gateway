@@ -1,0 +1,139 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Third-party actions are pinned to full commit SHAs; the comment names the release.
+jobs:
+  typescript:
+    name: TypeScript (lint, types, unit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Conformance check of the example catalog
+        run: node conformance/src/cli.ts check spec/fixtures/echo-catalog.json
+
+  dart:
+    name: Dart SDK (format, analyze, test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1
+        with:
+          sdk: 3.13.7
+      - run: dart pub get
+      - run: dart format --set-exit-if-changed sdks/dart examples
+      - run: dart analyze --fatal-infos sdks/dart/doorbell examples/echo_app examples/conformance_app
+      - run: dart test
+        working-directory: sdks/dart/doorbell
+      - run: dart test
+        working-directory: examples/echo_app
+      - run: dart test
+        working-directory: examples/conformance_app
+
+  flutter:
+    name: Flutter SDK and Android example (analyze, test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: 3.47.9
+          channel: stable
+      - run: flutter pub get && flutter analyze && flutter test
+        working-directory: sdks/dart/doorbell_flutter
+      - run: flutter pub get && flutter analyze && flutter test
+        working-directory: examples/flutter_notes_app
+
+  e2e:
+    name: End-to-end (gateway + Dart app + MCP Inspector)
+    needs: [typescript, dart]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1
+        with:
+          sdk: 3.13.7
+      - run: npm ci
+      - run: dart pub get
+      - run: npm run test:e2e
+      - name: OAuth end-to-end against local workerd
+        run: npm run test:e2e:cloudflare
+
+  official-conformance:
+    name: Official MCP conformance suite (through the gateway)
+    needs: [typescript, dart]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1
+        with:
+          sdk: 3.13.7
+      - run: npm ci
+      - run: dart pub get
+      - name: Server scenarios with the expected-failures baseline
+        run: npm run conformance:official -- --out conformance-results -- --expected-failures conformance/official/expected-failures.yml
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: conformance-results
+          path: conformance-results
+          retention-days: 14
+
+  secrets:
+    name: Secret scan (Gitleaks, redacted)
+    runs-on: ubuntu-latest
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      # SHA-256 of gitleaks_8.30.1_linux_x64.tar.gz from the v8.30.1 GitHub release.
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install pinned Gitleaks
+        run: |
+          curl -sSfL -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum --check --strict
+          mkdir -p "$RUNNER_TEMP/gitleaks"
+          tar -xzf gitleaks.tar.gz -C "$RUNNER_TEMP/gitleaks" gitleaks
+          rm gitleaks.tar.gz
+      - name: Scan all history with redacted output
+        run: '"$RUNNER_TEMP/gitleaks/gitleaks" git --redact --no-banner --verbose --exit-code 1 .'

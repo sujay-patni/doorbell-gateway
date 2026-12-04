@@ -1,0 +1,10 @@
+node_modules
+dist
+coverage
+sdks/dart
+examples/echo_app
+examples/flutter_notes_app/build
+LICENSE
+*.md
+spec/fixtures
+package-lock.json
